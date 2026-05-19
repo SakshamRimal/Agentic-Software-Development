@@ -1,0 +1,45 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    container_name: task3_app
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      LOG_DIR: /app/logs
+
+    ports:
+      - "${APP_HOST_PORT:-8000}:8000"
+
+    volumes:
+      - ./logs:/app/logs
+
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+
+    container_name: task3_db
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    ports:
+      - "${POSTGRES_HOST_PORT:-5434}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+
+volumes:
+  postgres_data:
