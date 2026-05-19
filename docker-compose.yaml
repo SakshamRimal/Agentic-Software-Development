@@ -1,0 +1,45 @@
+services:
+  postgres:
+    image: postgres:16
+
+    container_name: classicmodels-postgres
+
+    restart: always
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: classicmodels
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+      # Automatically runs your SQL file
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: classicmodels-backend
+
+    restart: always
+
+    ports:
+      - "8001:8000"
+
+    volumes:
+      - ./app:/app/app
+
+    depends_on:
+      - postgres
+
+    env_file:
+      - .env
+
+volumes:
+  postgres_data:
